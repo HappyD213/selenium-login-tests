@@ -61,6 +61,8 @@ selenium-login-tests/
 │   └── pyautogui_utils.py  # ОС-диалог выбора файла при upload (только Windows)
 │
 ├── test_data/test_images/anvil.png   # файл для upload-теста
+├── docs/                   # гайды
+│   └── LOCATORS.md         # локаторы: правила XPath, частичное совпадение, советы
 ├── Dockerfile              # python:3.14-slim + Chrome, CMD pytest
 ├── pytest.ini              # addopts = -v --strict-markers; testpaths = tests
 └── requirements.txt        # selenium 4.40, pytest 9, PyAutoGUI, Faker и пр.
@@ -125,6 +127,10 @@ Docker (headless Chrome внутри образа, `CMD pytest`):
 docker build -t selenium-tests .
 docker run --rm selenium-tests
 ```
+
+## Гайды
+
+- [Локаторы](docs/LOCATORS.md) — правила составления локаторов, XPath (`//` vs `/`, частичное совпадение), автогенерируемые атрибуты, советы.
 
 ## Заметки
 
