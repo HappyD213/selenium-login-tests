@@ -138,38 +138,6 @@ docker build -t selenium-tests .
 docker run --rm selenium-tests
 ```
 
-## Selenium vs Playwright
-
-Оба проекта тестируют один и тот же набор песочниц, поэтому их удобно сравнивать
-слой за слоем. Главное отличие не в Page Object: он применяется в обоих
-проектах. Отличается уровень синхронизации и удобство работы с асинхронным UI.
-
-| Задача | Selenium в этом проекте | Playwright в сопутствующем проекте |
-|---|---|---|
-| Готовность элемента | Явные `WebDriverWait` + `ExpectedConditions` | Встроенные [actionability checks](https://playwright.dev/docs/actionability) перед действием |
-| Открытие страницы | `driver.get()` + page load strategy + ожидание unique-элемента | `goto()` / `wait_until()` + ожидания состояния UI |
-| Проверки | Обычные Python `assert` | `expect(...)` с автоматическим retry |
-| Новые вкладки | Работа с `window_handles` и явным переключением контекста | `expect_page()` / event-based API |
-| JavaScript alerts | `switch_to.alert` после `alert_is_present()` | Событие `page.on("dialog")` до действия |
-| Upload | `send_keys()`; для нативного ОС-диалога — `PyAutoGUI` | `set_input_files()` для file input |
-| Повторный рендер DOM | Риск `StaleElementReferenceException`; локатор нужно искать заново | `Locator` переиспользуется и повторяет поиск автоматически |
-
-Selenium сам по себе не обещает auto-waiting для произвольного UI-состояния.
-Поэтому в этом проекте синхронизация перенесена в три слоя: `Browser` для
-окон/алертов/фреймов, `BaseElement` для element conditions и Page Objects для
-ожидания конкретной страницы.
-
-Полезные первоисточники:
-
-- [Selenium: Waiting Strategies](https://www.selenium.dev/documentation/webdriver/waits/)
-- [Selenium: Expected Conditions](https://www.selenium.dev/documentation/webdriver/support_features/expected_conditions/)
-- [Selenium: Dialogs and alerts](https://www.selenium.dev/documentation/guides/dialogs/)
-- [Selenium: Common errors](https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/)
-- [Selenium: Page Object Models](https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/)
-- [Playwright: Auto-waiting](https://playwright.dev/docs/actionability)
-- [Playwright: Assertions](https://playwright.dev/docs/test-assertions)
-- [Playwright: Page object models](https://playwright.dev/docs/pom)
-
 ## Гайды
 
 - [Локаторы](docs/LOCATORS.md) — правила составления локаторов, XPath (`//` vs `/`, частичное совпадение), автогенерируемые атрибуты, советы.
