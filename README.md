@@ -63,6 +63,7 @@ selenium-login-tests/
 ├── test_data/test_images/anvil.png   # файл для upload-теста
 ├── docs/                   # гайды
 │   ├── LOCATORS.md         # локаторы: правила XPath, частичное совпадение, советы
+│   ├── PAGE_OBJECT.md      # Page Object: локаторы в классе, интерфейс страницы, BasePage
 │   ├── PAGE_OPEN.md        # ожидание открытия страницы: URL, readyState, unique-элемент
 │   └── WAITING.md          # ожидания: implicit/explicit, expected conditions, ошибки
 ├── Dockerfile              # python:3.14-slim + Chrome, CMD pytest
@@ -133,6 +134,7 @@ docker run --rm selenium-tests
 ## Гайды
 
 - [Локаторы](docs/LOCATORS.md) — правила составления локаторов, XPath (`//` vs `/`, частичное совпадение), автогенерируемые атрибуты, советы.
+- [Page Object](docs/PAGE_OBJECT.md) — паттерн, хранение локаторов, интерфейс страницы, одна страница — один класс, BasePage.
 - [Открытие страницы](docs/PAGE_OPEN.md) — почему URL не гарантия готовности, `document.readyState` и стратегии загрузки, выбор "уникального" элемента.
 - [Ожидания](docs/WAITING.md) — implicit vs explicit wait, expected conditions, кастомные условия, ожидание завершения действия, частые ошибки.
 
