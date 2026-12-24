@@ -62,7 +62,8 @@ selenium-login-tests/
 │
 ├── test_data/test_images/anvil.png   # файл для upload-теста
 ├── docs/                   # гайды
-│   └── LOCATORS.md         # локаторы: правила XPath, частичное совпадение, советы
+│   ├── LOCATORS.md         # локаторы: правила XPath, частичное совпадение, советы
+│   └── PAGE_OPEN.md        # ожидание открытия страницы: URL, readyState, unique-элемент
 ├── Dockerfile              # python:3.14-slim + Chrome, CMD pytest
 ├── pytest.ini              # addopts = -v --strict-markers; testpaths = tests
 └── requirements.txt        # selenium 4.40, pytest 9, PyAutoGUI, Faker и пр.
@@ -131,6 +132,7 @@ docker run --rm selenium-tests
 ## Гайды
 
 - [Локаторы](docs/LOCATORS.md) — правила составления локаторов, XPath (`//` vs `/`, частичное совпадение), автогенерируемые атрибуты, советы.
+- [Открытие страницы](docs/PAGE_OPEN.md) — почему URL не гарантия готовности, `document.readyState` и стратегии загрузки, выбор "уникального" элемента.
 
 ## Заметки
 
