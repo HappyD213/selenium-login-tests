@@ -1,9 +1,14 @@
 # Selenium UI Tests
 
-Учебный UI-автотест-проект на **Selenium (Python) + pytest**. Те же песочницы
-(`the-internet.herokuapp.com`, `demoqa.com`), что и в Playwright-версии, но на
-стеке Selenium: явные ожидания через `WebDriverWait`, ручная работа с
-окнами/алертами/фреймами и `PyAutoGUI` для ОС-диалогов.
+Учебный UI-автотест-проект на **Selenium 4 (Python) + pytest**. Те же песочницы
+(`the-internet.herokuapp.com`, `demoqa.com`), что и в сопутствующем проекте
+[playwright_ui_framework](https://github.com/HappyD213/playwright_ui_framework),
+но на стеке Selenium: навигация через `driver.get()`, синхронизация через
+`WebDriverWait`, работа с окнами/алертами/фреймами через WebDriver API и
+`PyAutoGUI` для нативного ОС-диалога выбора файла.
+
+Проект показывает «ручной» Selenium-подход к синхронизации: явные ожидания,
+отдельные Page Objects, обёртки над WebDriver и проверочные `assert` в тестах.
 
 Работа ведётся в ветке `steam_3`.
 
@@ -100,8 +105,10 @@ tests/  ──используют──►  pages/  ──используют�
 
 - **Локаторы — только XPath**; для наборов элементов — formattable XPath с `{}`,
   индекс подставляется через `MultiWebElement[i]`.
-- **Явные ожидания** везде, где selenium-специфично: `WebDriverWait` на
+- **Явные ожидания** везде, где это требует Selenium API: `WebDriverWait` на
   presence/visibility/clickable; для «быстрых» состояний — poll_frequency 0.1.
+  Не смешивать implicit и explicit waits: это предупреждает и
+  [документация Selenium](https://www.selenium.dev/documentation/webdriver/waits/).
 - **Алерты** обрабатываются обёртками `Browser`, а не «голым»
   `driver.switch_to.alert` — с ожиданием появления/исчезновения.
 - **Новые окна**: снимок handles до действия + ожидание новой вкладки и
@@ -131,12 +138,61 @@ docker build -t selenium-tests .
 docker run --rm selenium-tests
 ```
 
+## Selenium vs Playwright
+
+Оба проекта тестируют один и тот же набор песочниц, поэтому их удобно сравнивать
+слой за слоем. Главное отличие не в Page Object: он применяется в обоих
+проектах. Отличается уровень синхронизации и удобство работы с асинхронным UI.
+
+| Задача | Selenium в этом проекте | Playwright в сопутствующем проекте |
+|---|---|---|
+| Готовность элемента | Явные `WebDriverWait` + `ExpectedConditions` | Встроенные [actionability checks](https://playwright.dev/docs/actionability) перед действием |
+| Открытие страницы | `driver.get()` + page load strategy + ожидание unique-элемента | `goto()` / `wait_until()` + ожидания состояния UI |
+| Проверки | Обычные Python `assert` | `expect(...)` с автоматическим retry |
+| Новые вкладки | Работа с `window_handles` и явным переключением контекста | `expect_page()` / event-based API |
+| JavaScript alerts | `switch_to.alert` после `alert_is_present()` | Событие `page.on("dialog")` до действия |
+| Upload | `send_keys()`; для нативного ОС-диалога — `PyAutoGUI` | `set_input_files()` для file input |
+| Повторный рендер DOM | Риск `StaleElementReferenceException`; локатор нужно искать заново | `Locator` переиспользуется и повторяет поиск автоматически |
+
+Selenium сам по себе не обещает auto-waiting для произвольного UI-состояния.
+Поэтому в этом проекте синхронизация перенесена в три слоя: `Browser` для
+окон/алертов/фреймов, `BaseElement` для element conditions и Page Objects для
+ожидания конкретной страницы.
+
+Полезные первоисточники:
+
+- [Selenium: Waiting Strategies](https://www.selenium.dev/documentation/webdriver/waits/)
+- [Selenium: Expected Conditions](https://www.selenium.dev/documentation/webdriver/support_features/expected_conditions/)
+- [Selenium: Dialogs and alerts](https://www.selenium.dev/documentation/guides/dialogs/)
+- [Selenium: Common errors](https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/)
+- [Selenium: Page Object Models](https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/)
+- [Playwright: Auto-waiting](https://playwright.dev/docs/actionability)
+- [Playwright: Assertions](https://playwright.dev/docs/test-assertions)
+- [Playwright: Page object models](https://playwright.dev/docs/pom)
+
 ## Гайды
 
 - [Локаторы](docs/LOCATORS.md) — правила составления локаторов, XPath (`//` vs `/`, частичное совпадение), автогенерируемые атрибуты, советы.
 - [Page Object](docs/PAGE_OBJECT.md) — паттерн, хранение локаторов, интерфейс страницы, одна страница — один класс, BasePage.
 - [Открытие страницы](docs/PAGE_OPEN.md) — почему URL не гарантия готовности, `document.readyState` и стратегии загрузки, выбор "уникального" элемента.
 - [Ожидания](docs/WAITING.md) — implicit vs explicit wait, expected conditions, кастомные условия, ожидание завершения действия, частые ошибки.
+
+## Troubleshooting
+
+- **`TimeoutException`** — условие не наступило за timeout: проверить locator,
+  ожидаемое состояние и не заблокирован ли UI loader'ом/overlay.
+- **`NoSuchElementException`** — элемента нет в DOM, он найден не в том frame
+  или window context, либо locator устарел.
+- **`StaleElementReferenceException`** — DOM перерисован; нужно найти элемент
+  заново сразу перед действием, а не переиспользовать старую ссылку.
+- **`ElementClickInterceptedException`** — клик перехватывает другой элемент:
+  overlay, popup, анимация или нефиксированный loader.
+- **`UnexpectedAlertPresentException`** — JavaScript alert открыт, а тест к нему
+  не обработан; для unexpected dialogs можно настроить `unhandledPromptBehavior`.
+- **`NoSuchWindowException` / `NoSuchFrameException`** — изменился context:
+  окно закрыто или переключение frame выполнено неверно.
+
+Полный справочник: [Selenium Understanding Common Errors](https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/).
 
 ## Заметки
 
